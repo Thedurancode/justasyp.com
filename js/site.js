@@ -110,23 +110,44 @@
 
   /* ---------- order drawer ---------- */
   var drawer = $('#bag'), lines = $('.lines', drawer), checkout = $('[data-checkout]');
+  var stepBag = $('.step-bag', drawer), foot = $('.bag-foot', drawer), back = $('.back', drawer), title = $('#bag-h');
+  // two steps: the order itself, then pickup details
+  function showStep(which, animate) {
+    var toInfo = which === 'info', from = toInfo ? stepBag : checkout, to = toInfo ? checkout : stepBag;
+    title.textContent = toInfo ? 'Pickup details' : 'Your order';
+    back.hidden = !toInfo;
+    if (toInfo) $('.sum-line', checkout).textContent = count() + (count() === 1 ? ' item, ' : ' items, ') + money(sum()) + ' total.';
+    if (!animate || !motion || from.hidden) { from.hidden = true; to.hidden = false; }
+    else {
+      var dir = toInfo ? 1 : -1;
+      Mo.animate(from, { transform: ['none', 'translateX(' + (-30 * dir) + '%)'], opacity: [1, 0] }, { duration: .22, easing: [.4, 0, 1, 1] }).then(function () {
+        from.hidden = true; from.style.transform = ''; from.style.opacity = ''; to.hidden = false;
+        Mo.animate(to, { transform: ['translateX(' + (30 * dir) + '%)', 'none'], opacity: [0, 1] }, { duration: .35, easing: [.2, .8, .2, 1] });
+      });
+    }
+    drawer.scrollTop = 0;
+    if (toInfo) setTimeout(function () { checkout.elements.name.focus({ preventScroll: true }); }, motion && animate ? 450 : 0);
+  }
+  $('.go-checkout', drawer).addEventListener('click', function () { showStep('info', true); });
+  back.addEventListener('click', function () { showStep('bag', true); });
+  $('[data-edit]', checkout).addEventListener('click', function () { showStep('bag', true); });
   function drawBag() {
     var ids = Object.keys(bag);
     if (!ids.length) {
       lines.innerHTML = '<div class="empty"><p>Your order is empty. Pick a few things from the bakery case.</p><a class="btn gold" href="#menu" data-close>See the menu</a></div>';
-      checkout.hidden = true; return;
+      foot.hidden = true; return;
     }
-    checkout.hidden = false;
-    setFold($('.fold-btn', checkout), false, true);
+    foot.hidden = false;
     lines.innerHTML = ids.map(function (id) {
       var it = byId[id];
       return '<div class="line" data-id="' + id + '"><img src="' + pic(id) + '" alt=""><div><b>' + esc(it.name) + '</b><span>' + money(it.price * bag[id]) + '</span></div>' +
         '<div class="qty"><button type="button" data-d="-1" aria-label="One fewer ' + esc(it.name) + '">−</button><output>' + bag[id] + '</output><button type="button" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></div></div>';
     }).join('');
     $('.sum', drawer).textContent = money(sum());
+    $('.go-checkout', drawer).textContent = 'Check out, ' + money(sum());
   }
   function openBag() {
-    drawBag(); drawer.showModal();
+    drawBag(); showStep('bag', false); drawer.showModal();
     if (motion) Mo.animate(drawer, { transform: ['translateX(100%)', 'none'] }, { type: 'spring', stiffness: 360, damping: 36 });
   }
   $$('[data-open-bag]').forEach(function (b) { b.addEventListener('click', openBag); });
@@ -168,8 +189,9 @@
     var order = Object.keys(bag).map(function (id) { return bag[id] + ' × ' + byId[id].name + ' (' + money(bag[id] * byId[id].price) + ')'; }).join('\n');
     send(checkout, 'New pickup order: ' + money(sum()), { order: order, total: money(sum()) }, function () {
       bag = {}; save(); paintCount(false);
-      lines.innerHTML = '<div class="empty"><p><b>Order request sent.</b> We’ll email you to confirm your order and pickup time.</p><a class="btn gold" href="#menu" data-close>Back to the menu</a></div>';
-      checkout.hidden = true;
+      showStep('bag', true);
+      lines.innerHTML = '<div class="empty sent"><p><b>Order request sent.</b> We’ll email you to confirm your order and pickup time.</p><a class="btn gold" href="#menu" data-close>Back to the menu</a></div>';
+      foot.hidden = true;
     });
   });
 

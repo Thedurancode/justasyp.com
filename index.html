@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=4">
 <script>try{if(sessionStorage.getItem('jsyp-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro')}catch(e){document.documentElement.classList.add('no-intro')}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Justasyp","address":{"@type":"PostalAddress","streetAddress":"2595 Woodbridge Ave","addressLocality":"Edison","addressRegion":"NJ","postalCode":"08817","addressCountry":"US"},"telephone":"+1-848-385-5447","email":"shopjustasyp@gmail.com","servesCuisine":["Coffee","Vegan","Gluten-free bakery"]}
@@ -223,28 +223,33 @@
 <!-- order drawer -->
 <dialog class="drawer" id="bag" aria-labelledby="bag-h">
   <div class="drawer-top">
-    <h2 id="bag-h">Your order</h2>
+    <button class="back" type="button" aria-label="Back to your order" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2 id="bag-h" tabindex="-1" autofocus>Your order</h2>
     <form method="dialog"><button class="x" aria-label="Close">×</button></form>
   </div>
-  <div class="lines"></div>
-  <form class="checkout" data-checkout>
-    <div class="total"><span>Total</span><b class="sum">$0</b></div>
-    <button class="btn gold wide fold-btn" type="button" aria-expanded="false" aria-controls="fold-pickup"><span class="fold-ico" aria-hidden="true"></span><span>Choose pickup details</span></button>
-    <div class="fold" id="fold-pickup" hidden><div class="fold-in">
+  <div class="step step-bag">
+    <div class="lines"></div>
+    <div class="bag-foot">
+      <div class="total"><span>Total</span><b class="sum">$0</b></div>
+      <button class="btn gold wide go-checkout" type="button">Check out</button>
+      <p class="fine">No payment now. Next, tell us when you’ll pick it up.</p>
+    </div>
+  </div>
+  <form class="checkout step step-info" data-checkout hidden>
+    <p class="summary"><span class="sum-line"></span> <button type="button" class="linkish" data-edit>Edit order</button></p>
     <label>Name<input name="name" required autocomplete="name"></label>
     <label>Email<input name="email" type="email" required autocomplete="email"></label>
     <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
     <label>Pickup day<input name="pickup" type="date" required></label>
-    <label class="wide">Notes<textarea name="notes" rows="2" placeholder="Allergies, a gift note, anything else"></textarea></label>
-    <button class="btn gold wide" type="submit">Send order request</button>
-    <p class="fine wide">No payment now. We’ll email you to confirm your order and pickup time.</p>
-    <p class="form-msg wide" role="status"></p>
-    </div></div>
+    <label>Notes<textarea name="notes" rows="2" placeholder="Allergies, a gift note, anything else"></textarea></label>
+    <button class="btn gold" type="submit">Send order request</button>
+    <p class="fine">We’ll email you to confirm your order and pickup time.</p>
+    <p class="form-msg" role="status"></p>
   </form>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
-<script src="js/menu.js?v=3"></script>
-<script src="js/site.js?v=3"></script>
+<script src="js/menu.js?v=4"></script>
+<script src="js/site.js?v=4"></script>
 </body>
 </html>
