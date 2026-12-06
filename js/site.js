@@ -117,7 +117,11 @@
     title.textContent = toInfo ? 'Pickup details' : 'Your order';
     back.hidden = !toInfo;
     if (toInfo) $('.sum-line', checkout).textContent = count() + (count() === 1 ? ' item, ' : ' items, ') + money(sum()) + ' total.';
-    if (!animate || !motion || from.hidden) { from.hidden = true; to.hidden = false; }
+    if (!animate || !motion || from.hidden) {
+      // jump straight there, and clear anything a half-finished slide left behind
+      [stepBag, checkout].forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); el.style.transform = ''; el.style.opacity = ''; });
+      from.hidden = true; to.hidden = false;
+    }
     else {
       var dir = toInfo ? 1 : -1;
       Mo.animate(from, { transform: ['none', 'translateX(' + (-30 * dir) + '%)'], opacity: [1, 0] }, { duration: .22, easing: [.4, 0, 1, 1] }).then(function () {
@@ -309,11 +313,11 @@
   });
 
   // 2. The free-from list: each line rises into place once, one after another. Nothing else moves.
-  var free = $('[data-strike]'), lines = $$('li > span', free);
+  var free = $('[data-strike]'), freeLines = $$('li > span', free);
   if (motion) {
-    lines.forEach(function (l) { l.style.transform = 'translateY(105%)'; });
+    freeLines.forEach(function (l) { l.style.transform = 'translateY(105%)'; });
     Mo.inView(free, function () {
-      Mo.animate(lines, { transform: ['translateY(105%)', 'none'] }, { duration: .8, delay: Mo.stagger(.08), easing: [.16, 1, .3, 1] });
+      Mo.animate(freeLines, { transform: ['translateY(105%)', 'none'] }, { duration: .8, delay: Mo.stagger(.08), easing: [.16, 1, .3, 1] });
     }, { amount: .35 });
   }
 

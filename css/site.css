@@ -146,9 +146,8 @@ html.nav-lock, html.nav-lock body { overflow: hidden; }
 .roasts { display: grid; gap: 14px; margin-top: 44px; }
 @media (min-width: 720px) { .roasts { grid-template-columns: 1fr 1fr; } }
 .roast { position: relative; padding: 28px 28px 30px 116px; border-radius: 28px; background: var(--char); min-height: 132px; }
-.roast::before { content: ''; position: absolute; left: 24px; top: 26px; width: 68px; height: 80px; border-radius: 50%; background: var(--bean); transform: rotate(-24deg); box-shadow: inset -10px -6px 0 rgba(0,0,0,.25); }
-.roast::after { content: ''; position: absolute; left: 56px; top: 30px; width: 4px; height: 72px; border-radius: 4px; background: rgba(0,0,0,.35); transform: rotate(-24deg) translateX(1px); }
-.roast.dark::before { background: #2b1b10; }
+.roast .bean { position: absolute; left: 18px; top: 18px; width: 80px; height: 98px; overflow: visible; }
+.roast.dark { background: #2b2118; }
 .roast h3 { font-size: 2rem; }
 .roast p { margin-top: 8px; color: var(--steam); }
 .facts { list-style: none; padding: 0; margin: 44px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(243,233,215,.12); border-radius: 20px; overflow: hidden; }

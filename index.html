@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="css/site.css?v=14">
+<link rel="stylesheet" href="css/site.css?v=15">
 <script>try{if(sessionStorage.getItem('jsyp-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro')}catch(e){document.documentElement.classList.add('no-intro')}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Justasyp","address":{"@type":"PostalAddress","streetAddress":"2595 Woodbridge Ave","addressLocality":"Edison","addressRegion":"NJ","postalCode":"08817","addressCountry":"US"},"telephone":"+1-848-385-5447","email":"shopjustasyp@gmail.com","servesCuisine":["Coffee","Vegan","Gluten-free bakery"]}
@@ -81,11 +81,37 @@
       <h2 id="coffee-h">Grown in the shade,<br> in volcanic soil.</h2>
       <p class="coffee-lede">Our beans are 100% Arabica from Chiapas, Mexico, grown under a forest canopy and certified USDA Organic. We had a look at what goes into big-chain coffee and decided our cups would hold none of it.</p>
       <div class="roasts">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <defs>
+            <radialGradient id="bean-med" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#d39a62"/><stop offset=".45" stop-color="#9a6339"/><stop offset="1" stop-color="#4a2a14"/></radialGradient>
+            <radialGradient id="bean-dark" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#9b6440"/><stop offset=".45" stop-color="#5a321b"/><stop offset="1" stop-color="#1e0f07"/></radialGradient>
+            <radialGradient id="bean-shine" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <filter id="bean-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+          </defs>
+        </svg>
         <article class="roast medium">
+          <svg class="bean" viewBox="0 0 90 110" aria-hidden="true">
+            <ellipse cx="47" cy="100" rx="26" ry="5" fill="#000" opacity=".45" filter="url(#bean-soft)"/>
+            <g transform="rotate(-24 45 52)">
+              <ellipse cx="45" cy="52" rx="29" ry="40" fill="url(#bean-med)"/>
+              <path d="M45 14 C 33 34, 57 66, 45 90" fill="none" stroke="#2a160a" stroke-width="5" stroke-linecap="round"/>
+              <path d="M47.5 16 C 36 35, 60 66, 48 88" fill="none" stroke="#e2ab75" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="33" cy="34" rx="8" ry="14" fill="url(#bean-shine)" transform="rotate(14 33 34)"/>
+            </g>
+          </svg>
           <h3>Medium roast</h3>
           <p>Mellow and smooth, with low acidity. The everyday cup.</p>
         </article>
         <article class="roast dark">
+          <svg class="bean" viewBox="0 0 90 110" aria-hidden="true">
+            <ellipse cx="47" cy="100" rx="26" ry="5" fill="#000" opacity=".55" filter="url(#bean-soft)"/>
+            <g transform="rotate(-24 45 52)">
+              <ellipse cx="45" cy="52" rx="29" ry="40" fill="url(#bean-dark)" stroke="#c99a6e" stroke-opacity=".28" stroke-width="1.2"/>
+              <path d="M45 14 C 33 34, 57 66, 45 90" fill="none" stroke="#0e0603" stroke-width="5" stroke-linecap="round"/>
+              <path d="M47.5 16 C 36 35, 60 66, 48 88" fill="none" stroke="#b07a52" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="33" cy="34" rx="8" ry="14" fill="url(#bean-shine)" opacity=".8" transform="rotate(14 33 34)"/>
+            </g>
+          </svg>
           <h3>Dark roast</h3>
           <p>Deep and complex. For the second cup, and the third.</p>
         </article>
@@ -250,6 +276,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
 <script src="js/menu.js?v=4"></script>
-<script src="js/site.js?v=9"></script>
+<script src="js/site.js?v=10"></script>
 </body>
 </html>
