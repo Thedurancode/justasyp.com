@@ -78,7 +78,9 @@ h2:focus { outline: none; }
 /* full-screen menu */
 .navsheet { width: 100%; height: 100dvh; margin: 0; background: var(--roast); color: var(--crema); display: none; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) var(--pad) calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; }
 .navsheet[open] { display: flex; }
-.navsheet::backdrop { background: var(--roast); }
+.navsheet::backdrop { background: transparent; }
+.navsheet, .navsheet-links a, .navsheet-foot > * { will-change: opacity, transform; }
+html.nav-lock, html.nav-lock body { overflow: hidden; }
 .navsheet-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .navsheet-links { display: grid; margin: auto 0; padding: 32px 0; }
 .navsheet-links a { display: block; overflow: hidden; text-decoration: none; font-weight: 800; font-stretch: 75%; font-size: clamp(3.6rem, 19vw, 7rem); line-height: 1; letter-spacing: -.02em; padding: .04em 0; }

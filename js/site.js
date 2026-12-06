@@ -277,19 +277,23 @@
 
   // Hamburger menu for phones
   var nav = $('#navsheet'), burger = $('.bar .burger');
+  var EASE_OUT = [.16, 1, .3, 1], rootEl = document.documentElement;
   burger.addEventListener('click', function () {
-    nav.showModal(); burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-expanded', 'true');
+    rootEl.classList.toggle('nav-lock', true);
+    nav.showModal();
     if (motion) {
-      Mo.animate(nav, { clipPath: ['circle(0% at calc(100% - 40px) 34px)', 'circle(150% at calc(100% - 40px) 34px)'] }, { duration: .6, easing: [.6, 0, .2, 1] });
-      Mo.animate($$('.navsheet-links a', nav), { transform: ['translateY(60%)', 'none'], opacity: [0, 1] }, { duration: .55, delay: Mo.stagger(.06, { start: .18 }), easing: [.2, .9, .1, 1] });
-      Mo.animate($('.navsheet-foot', nav), { opacity: [0, 1] }, { duration: .4, delay: .45 });
+      // opacity and transform only: they run on the GPU, so the sheet stays smooth on phones
+      Mo.animate(nav, { opacity: [0, 1], transform: ['translateY(-3%)', 'none'] }, { duration: .45, easing: EASE_OUT });
+      Mo.animate($$('.navsheet-links a', nav), { transform: ['translateY(36px)', 'none'], opacity: [0, 1] }, { duration: .6, delay: Mo.stagger(.05, { start: .08 }), easing: EASE_OUT });
+      Mo.animate($$('.navsheet-foot > *', nav), { transform: ['translateY(16px)', 'none'], opacity: [0, 1] }, { duration: .5, delay: Mo.stagger(.04, { start: .28 }), easing: EASE_OUT });
     }
   });
   function closeNav(then) {
     burger.setAttribute('aria-expanded', 'false');
-    var finish = function () { nav.close(); nav.style.clipPath = ''; if (then) then(); };
+    var finish = function () { nav.close(); nav.style.opacity = ''; nav.style.transform = ''; rootEl.classList.toggle('nav-lock', false); if (then) then(); };
     if (!motion) { finish(); return; }
-    Mo.animate(nav, { clipPath: 'circle(0% at calc(100% - 40px) 34px)' }, { duration: .4, easing: [.6, 0, .4, 1] }).then(finish);
+    Mo.animate(nav, { opacity: 0, transform: 'translateY(-2%)' }, { duration: .25, easing: [.4, 0, 1, 1] }).then(finish);
   }
   nav.addEventListener('cancel', function (e) { e.preventDefault(); closeNav(); });
   nav.addEventListener('click', function (e) {
