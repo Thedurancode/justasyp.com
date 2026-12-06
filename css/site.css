@@ -172,7 +172,9 @@ h2:focus { outline: none; }
 .whole-copy .btn { margin-top: 28px; }
 .btn.dark { background: var(--roast); color: var(--crema); }
 .btn.dark:hover { background: #2a2016; }
-.visit-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.visit-btns { display: flex; gap: 10px; max-width: 460px; }
+.visit-btns .btn, .cta .btn { flex: 1 1 0; min-width: 0; padding: 0 14px; white-space: nowrap; }
+.cta { flex-wrap: nowrap; max-width: 460px; }
 
 /* forms stay folded until asked for */
 .fold { overflow: hidden; }
