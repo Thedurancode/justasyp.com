@@ -117,6 +117,7 @@
       checkout.hidden = true; return;
     }
     checkout.hidden = false;
+    setFold($('.fold-btn', checkout), false, true);
     lines.innerHTML = ids.map(function (id) {
       var it = byId[id];
       return '<div class="line" data-id="' + id + '"><img src="' + pic(id) + '" alt=""><div><b>' + esc(it.name) + '</b><span>' + money(it.price * bag[id]) + '</span></div>' +
@@ -170,6 +171,31 @@
       lines.innerHTML = '<div class="empty"><p><b>Order request sent.</b> We’ll email you to confirm your order and pickup time.</p><a class="btn gold" href="#menu" data-close>Back to the menu</a></div>';
       checkout.hidden = true;
     });
+  });
+
+  /* ---------- forms fold open only when asked for ---------- */
+  function setFold(btn, open, quiet) {
+    var box = document.getElementById(btn.getAttribute('aria-controls'));
+    if ((btn.getAttribute('aria-expanded') === 'true') === open) return;
+    btn.setAttribute('aria-expanded', open);
+    if (open) {
+      box.hidden = false;
+      if (motion && !quiet) {
+        var h = box.scrollHeight;
+        Mo.animate(box, { height: [0, h + 'px'], opacity: [0, 1] }, { duration: .5, easing: [.2, .8, .2, 1] }).then(function () { box.style.height = ''; });
+        Mo.animate($$('label, button[type="submit"]', box), { transform: ['translateY(16px)', 'none'], opacity: [0, 1] }, { duration: .45, delay: Mo.stagger(.04, { start: .08 }), easing: [.2, .8, .2, 1] });
+      }
+      var first = $('input, select, textarea', box);
+      if (first && !quiet) setTimeout(function () { first.focus({ preventScroll: true }); }, motion ? 350 : 0);
+    } else if (motion && !quiet) {
+      Mo.animate(box, { height: [box.scrollHeight + 'px', 0], opacity: [1, 0] }, { duration: .35, easing: [.4, 0, .2, 1] }).then(function () { box.hidden = true; box.style.height = ''; box.style.opacity = ''; });
+    } else {
+      box.hidden = true;
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.fold-btn'); if (!b) return;
+    setFold(b, b.getAttribute('aria-expanded') !== 'true');
   });
 
   /* ---------- top bar ---------- */
@@ -268,4 +294,71 @@
   } else {
     free.classList.add('ready');
   }
+
+  /* ---------- the map: dark, tilted, in brand colours; loads only when you get near it ---------- */
+  var SHOP = [-74.3721016, 40.5086388];
+  var mapEl = $('#map'), map = null;
+  function loadMapLib(cb) {
+    if (window.maplibregl) return cb();
+    var sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js';
+    sc.onload = cb; sc.onerror = mapFallback; document.head.appendChild(sc);
+  }
+  function mapFallback() {
+    mapEl.innerHTML = '<iframe title="Map showing Justasyp at 2595 Woodbridge Ave, Edison, NJ" style="width:100%;height:100%;border:0" loading="lazy" src="https://maps.google.com/maps?q=2595%20Woodbridge%20Ave%2C%20Edison%2C%20NJ%2008817&z=15&output=embed"></iframe>';
+    $('.map-ctl').hidden = true;
+  }
+  function tint(m) {
+    // repaint the base style in roast, char and gold
+    m.getStyle().layers.forEach(function (l) {
+      var id = l.id, set = function (k, v) { try { m.setPaintProperty(id, k, v); } catch (e) {} };
+      if (l.type === 'background') set('background-color', '#1a130c');
+      else if (/water/.test(id) && l.type === 'fill') set('fill-color', '#0d0a07');
+      else if (/water/.test(id) && l.type === 'line') set('line-color', '#0d0a07');
+      else if (/park|wood|grass|landcover|landuse/.test(id) && l.type === 'fill') { set('fill-color', '#211a12'); set('fill-opacity', .9); }
+      else if (/building/.test(id) && l.type === 'fill') set('fill-color', '#2a2118');
+      else if (l.type === 'line' && /motorway|trunk|primary/.test(id)) set('line-color', '#5a4526');
+      else if (l.type === 'line' && /road|street|highway|transportation|minor|secondary|tertiary|path|bridge|tunnel/.test(id)) set('line-color', '#34291d');
+      else if (l.type === 'symbol') { set('text-color', '#a79a86'); set('text-halo-color', '#15100b'); set('icon-opacity', .55); }
+    });
+  }
+  function buildMap() {
+    if (!window.maplibregl) return mapFallback();
+    try {
+      map = new maplibregl.Map({
+        container: mapEl, style: 'https://tiles.openfreemap.org/styles/dark',
+        center: SHOP, zoom: motion ? 12.2 : 16.2, pitch: motion ? 0 : 55, bearing: motion ? 0 : -24,
+        attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: true
+      });
+    } catch (e) { return mapFallback(); }
+    map.on('load', function () {
+      tint(map);
+      // 3D buildings, so the block around the shop stands up when the map tilts
+      var src = Object.keys(map.getStyle().sources).filter(function (k) { return map.getStyle().sources[k].type === 'vector'; })[0];
+      if (src) {
+        try {
+          map.addLayer({ id: 'jsyp-3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14,
+            paint: { 'fill-extrusion-color': '#30261b', 'fill-extrusion-opacity': .9,
+              'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } });
+        } catch (e) {}
+      }
+      var el = document.createElement('div'); el.className = 'pin';
+      el.innerHTML = '<i class="pin-pulse"></i><span class="pin-dot"><b>a</b></span><span class="pin-label">Justasyp</span>';
+      new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(SHOP).addTo(map);
+      if (motion) map.flyTo({ center: SHOP, zoom: 16.2, pitch: 55, bearing: -24, duration: 3800, essential: true, curve: 1.3 });
+    });
+    map.on('error', function (e) { if (!map.loaded() && e && e.error && /style|fetch/i.test(String(e.error.message))) mapFallback(); });
+  }
+  $('.map-ctl').addEventListener('click', function (e) {
+    if (!map) return;
+    var z = e.target.closest('[data-zoom]');
+    if (z) map.easeTo({ zoom: map.getZoom() + +z.dataset.zoom, duration: 300 });
+    if (e.target.closest('[data-recenter]')) map.flyTo({ center: SHOP, zoom: 16.2, pitch: 55, bearing: -24, duration: motion ? 1600 : 0 });
+  });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) {
+      if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); loadMapLib(buildMap); }
+    }, { rootMargin: '0px 0px -25% 0px' });
+    io.observe(mapEl);
+  } else loadMapLib(buildMap);
 })();
