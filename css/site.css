@@ -257,6 +257,9 @@ html.intro-done body { overflow: visible; }
 .foot { border-top: 1px solid rgba(243,233,215,.1); padding: 48px var(--pad) calc(40px + env(safe-area-inset-bottom)); max-width: var(--max); margin: 0 auto; display: grid; gap: 10px; color: var(--steam); }
 .mark.big { font-size: clamp(3.4rem, 16vw, 8rem); color: var(--crema); letter-spacing: -.04em; }
 .fine { font-size: .85rem; color: var(--steam); }
+.love { display: inline-flex; align-items: center; gap: 6px; color: var(--crema); font-weight: 600; margin-top: 6px; }
+.heart { display: block; transform-origin: center; animation: beat 1.6s ease-in-out infinite; }
+@keyframes beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.22); } 30% { transform: scale(.96); } 45% { transform: scale(1.12); } }
 
 /* product sheet */
 dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: none; }
