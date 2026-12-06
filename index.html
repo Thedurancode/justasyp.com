@@ -14,12 +14,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1">
+<link rel="stylesheet" href="css/site.css?v=2">
+<script>try{if(sessionStorage.getItem('jsyp-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro')}catch(e){document.documentElement.classList.add('no-intro')}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Justasyp","address":{"@type":"PostalAddress","streetAddress":"2595 Woodbridge Ave","addressLocality":"Edison","addressRegion":"NJ","postalCode":"08817","addressCountry":"US"},"telephone":"+1-848-385-5447","email":"shopjustasyp@gmail.com","servesCuisine":["Coffee","Vegan","Gluten-free bakery"]}
 </script>
 </head>
 <body>
+<div class="intro" aria-hidden="true">
+  <div class="intro-mark"><i class="intro-tab"></i><span class="intro-word">Just<b>a</b>syp</span></div>
+  <p class="intro-line">Organic coffee and vegan bakes</p>
+</div>
 <a class="skip" href="#menu">Skip to the menu</a>
 
 <header class="bar" id="top">
@@ -33,6 +38,7 @@
   <button class="bag-btn" type="button" aria-label="Open your order" data-open-bag>
     <span>Order</span><i class="bag-n" aria-hidden="true">0</i>
   </button>
+  <button class="burger" type="button" aria-label="Open the menu" aria-controls="navsheet" aria-expanded="false"><i></i><i></i></button>
 </header>
 
 <main>
@@ -143,6 +149,17 @@
       <p class="form-msg wide" role="status"></p>
     </form>
   </section>
+
+  <section class="map" aria-label="Map to the shop">
+    <div class="map-frame">
+      <iframe title="Map showing Justasyp at 2595 Woodbridge Ave, Edison, NJ" src="https://maps.google.com/maps?q=Justasyp%2C%202595%20Woodbridge%20Ave%2C%20Edison%2C%20NJ%2008817&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <a class="map-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=2595+Woodbridge+Ave+Edison+NJ+08817" target="_blank" rel="noopener">
+        <b>2595 Woodbridge Ave</b>
+        <span>Edison, NJ 08817</span>
+        <em>Get directions</em>
+      </a>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
@@ -150,6 +167,25 @@
   <p>Organic coffee and vegan bakes, made in New Jersey.</p>
   <p class="fine">© <span data-year></span> Justasyp</p>
 </footer>
+
+<!-- full-screen menu for phones -->
+<dialog class="navsheet" id="navsheet" aria-label="Menu">
+  <div class="navsheet-top">
+    <a class="mark" href="#top" data-go>Just<b>a</b>syp</a>
+    <button class="burger open" type="button" aria-label="Close the menu" data-close-nav autofocus><i></i><i></i></button>
+  </div>
+  <nav class="navsheet-links" aria-label="Sections">
+    <a href="#menu" data-go>Menu</a>
+    <a href="#coffee" data-go>Coffee</a>
+    <a href="#wholesale" data-go>Wholesale</a>
+    <a href="#visit" data-go>Visit</a>
+  </nav>
+  <div class="navsheet-foot">
+    <button class="btn gold" type="button" data-go data-open-bag>See your order</button>
+    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2595+Woodbridge+Ave+Edison+NJ+08817" target="_blank" rel="noopener">2595 Woodbridge Ave, Edison, NJ</a>
+    <a href="tel:+18483855447">(848) 385-5447</a>
+  </div>
+</dialog>
 
 <!-- product sheet -->
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
@@ -191,7 +227,7 @@
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
-<script src="js/menu.js?v=1"></script>
-<script src="js/site.js?v=1"></script>
+<script src="js/menu.js?v=2"></script>
+<script src="js/site.js?v=2"></script>
 </body>
 </html>

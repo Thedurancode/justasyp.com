@@ -179,16 +179,82 @@
   $$('[data-year]').forEach(function (s) { s.textContent = new Date().getFullYear(); });
 
   /* ---------- the two orchestrated moments ---------- */
-  // 1. Page load: the headline rises out of its lines, the video settles.
+  // 1. Page load: on the first visit the wordmark builds itself, then the headline rises out of its lines.
   var h1 = $('.hero h1');
   h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map(function (l) { return '<span class="ln"><span>' + l + '</span></span>'; }).join('');
-  if (motion) {
-    Mo.animate('.hero-v', { transform: ['scale(1.12)', 'scale(1)'] }, { duration: 2.2, easing: [.2, .8, .2, 1] });
-    Mo.animate('.hero h1 .ln > span', { transform: ['translateY(105%)', 'none'] }, { duration: .9, delay: Mo.stagger(.12, { start: .15 }), easing: [.2, .9, .1, 1] });
-    Mo.animate('.where, .lede, .cta', { opacity: [0, 1], transform: ['translateY(14px)', 'none'] }, { duration: .7, delay: Mo.stagger(.1, { start: .55 }), easing: [.2, .8, .2, 1] });
-    // the video drifts slower than the page as you scroll away
-    Mo.scroll(Mo.animate('.hero-v', { transform: ['translateY(0)', 'translateY(18%)'] }, { easing: 'linear' }), { target: $('.hero'), offset: ['start start', 'end start'] });
+  function heroIn() {
+    if (!motion) return;
+    Mo.animate('.hero h1 .ln > span', { transform: ['translateY(105%)', 'none'] }, { duration: .9, delay: Mo.stagger(.12, { start: .1 }), easing: [.2, .9, .1, 1] });
+    Mo.animate('.where, .lede, .cta', { opacity: [0, 1], transform: ['translateY(14px)', 'none'] }, { duration: .7, delay: Mo.stagger(.1, { start: .45 }), easing: [.2, .8, .2, 1] });
   }
+  if (motion) {
+    // the video drifts slower than the page as you scroll away
+    Mo.scroll(Mo.animate('.hero-v', { transform: ['translateY(0) scale(1.06)', 'translateY(18%) scale(1.06)'] }, { easing: 'linear' }), { target: $('.hero'), offset: ['start start', 'end start'] });
+  }
+
+  var intro = $('.intro'), root = document.documentElement;
+  function introGone() { if (intro) intro.remove(); intro = null; root.classList.add('no-intro', 'intro-done'); }
+  if (!intro || root.classList.contains('no-intro') || !motion) {
+    introGone(); heroIn();
+  } else {
+    try { sessionStorage.setItem('jsyp-intro', '1'); } catch (e) {}
+    $$('.hero h1 .ln > span').forEach(function (e) { e.style.transform = 'translateY(105%)'; });
+    $$('.where, .lede, .cta').forEach(function (e) { e.style.opacity = 0; });
+    var word = $('.intro-word', intro), gold = $('b', word);
+    // split the wordmark into letters, keeping the gold a as its own piece
+    word.innerHTML = 'Just'.split('').map(function (c) { return '<span class="ch">' + c + '</span>'; }).join('') +
+      '<b class="ch">a</b>' + 'syp'.split('').map(function (c) { return '<span class="ch">' + c + '</span>'; }).join('');
+    gold = $('b', word);
+    var tab = $('.intro-tab', intro);
+    var gb = gold.getBoundingClientRect(), mb = $('.intro-mark', intro).getBoundingClientRect();
+    tab.style.left = (gb.left - mb.left - gb.width * .1) + 'px'; tab.style.width = (gb.width * 1.2) + 'px'; tab.style.fontSize = '1em';
+    var plain = $$('span.ch', word), done = false;
+    plain.forEach(function (c) { c.style.transform = 'translateY(40%)'; c.style.opacity = 0; });
+    gold.style.opacity = 0; tab.style.transform = 'scaleX(0)'; $('.intro-line', intro).style.opacity = 0;
+    Mo.animate(plain, { transform: ['translateY(40%)', 'none'], opacity: [0, 1] }, { duration: .55, delay: Mo.stagger(.05), easing: [.2, .9, .1, 1] });
+    Mo.animate(gold, { transform: ['translateY(-140%) rotate(-12deg)', 'none'], opacity: [0, 1] }, { type: 'spring', stiffness: 420, damping: 14, delay: .45 });
+    Mo.animate(tab, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: .45, delay: .85, easing: [.6, 0, .2, 1] });
+    Mo.animate('.intro-line', { opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: .5, delay: 1 });
+    var leave = function () {
+      if (done) return; done = true;
+      Mo.animate('.intro-mark, .intro-line', { transform: 'translateY(-30px)', opacity: 0 }, { duration: .35, easing: [.4, 0, 1, 1] });
+      Mo.animate(intro, { clipPath: ['inset(0 0 0 0)', 'inset(0 0 100% 0)'] }, { duration: .75, delay: .15, easing: [.7, 0, .2, 1] }).then(introGone);
+      Mo.animate('.hero-v', { transform: ['scale(1.25)', 'scale(1.06)'] }, { duration: 1.6, delay: .15, easing: [.2, .8, .2, 1] });
+      setTimeout(heroIn, 450);
+    };
+    setTimeout(leave, 2100);
+    intro.addEventListener('click', leave);
+    addEventListener('keydown', leave, { once: true });
+  }
+
+  // Hamburger menu for phones
+  var nav = $('#navsheet'), burger = $('.bar .burger');
+  burger.addEventListener('click', function () {
+    nav.showModal(); burger.setAttribute('aria-expanded', 'true');
+    if (motion) {
+      Mo.animate(nav, { clipPath: ['circle(0% at calc(100% - 40px) 34px)', 'circle(150% at calc(100% - 40px) 34px)'] }, { duration: .6, easing: [.6, 0, .2, 1] });
+      Mo.animate($$('.navsheet-links a', nav), { transform: ['translateY(60%)', 'none'], opacity: [0, 1] }, { duration: .55, delay: Mo.stagger(.06, { start: .18 }), easing: [.2, .9, .1, 1] });
+      Mo.animate($('.navsheet-foot', nav), { opacity: [0, 1] }, { duration: .4, delay: .45 });
+    }
+  });
+  function closeNav(then) {
+    burger.setAttribute('aria-expanded', 'false');
+    var finish = function () { nav.close(); nav.style.clipPath = ''; if (then) then(); };
+    if (!motion) { finish(); return; }
+    Mo.animate(nav, { clipPath: 'circle(0% at calc(100% - 40px) 34px)' }, { duration: .4, easing: [.6, 0, .4, 1] }).then(finish);
+  }
+  nav.addEventListener('cancel', function (e) { e.preventDefault(); closeNav(); });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close-nav]')) { closeNav(); return; }
+    var go = e.target.closest('[data-go]'); if (!go) return;
+    e.preventDefault();
+    var href = go.getAttribute('href');
+    closeNav(function () {
+      if (go.hasAttribute('data-open-bag')) return;
+      var t = href && href.length > 1 ? $(href) : null;
+      if (t) t.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); else scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    });
+  });
 
   // 2. The free-from list: each word gets struck through in gold, one after another.
   var free = $('[data-strike]');
