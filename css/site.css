@@ -24,7 +24,7 @@ body {
 }
 img, video { display: block; max-width: 100%; }
 a { color: inherit; }
-h1, h2, h3 { margin: 0; font-weight: 800; font-stretch: 75%; line-height: .92; letter-spacing: -.01em; }
+h1, h2, h3 { margin: 0; font-weight: 800; font-stretch: 87.5%; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
 p { margin: 0; }
 h2:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
@@ -93,7 +93,7 @@ h2:focus { outline: none; }
 .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,16,11,.55) 0%, rgba(21,16,11,.15) 35%, rgba(21,16,11,.92) 82%, var(--roast) 100%); }
 .hero-in { position: relative; z-index: 1; width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) clamp(40px, 8vh, 88px); }
 .where { color: var(--gold-hi); font-weight: 600; margin-bottom: 14px; }
-.hero h1 { font-size: clamp(3.6rem, 15.5vw, 10.5rem); }
+.hero h1 { font-size: clamp(3rem, 13.4vw, 9.5rem); line-height: .98; }
 .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .04em; }
 .hero h1 .ln > span { display: block; }
 .lede { max-width: 34ch; margin-top: 20px; font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #e9dcc6; }
@@ -142,7 +142,7 @@ h2:focus { outline: none; }
 /* coffee */
 .coffee { position: relative; padding: clamp(72px, 12vw, 150px) var(--pad); overflow: hidden; }
 .coffee-in { max-width: var(--max); margin: 0 auto; }
-.coffee h2 { font-size: clamp(3rem, 10vw, 7.5rem); max-width: 11ch; }
+.coffee h2 { font-size: clamp(2.5rem, 9.5vw, 6rem); max-width: 18ch; }
 .coffee-lede { margin-top: 24px; max-width: 52ch; font-size: clamp(1.05rem, 2.2vw, 1.25rem); color: var(--steam); }
 .roasts { display: grid; gap: 14px; margin-top: 44px; }
 @media (min-width: 720px) { .roasts { grid-template-columns: 1fr 1fr; } }
