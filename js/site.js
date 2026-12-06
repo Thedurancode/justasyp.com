@@ -308,40 +308,13 @@
     });
   });
 
-  // 2. The free-from list: each word gets struck through in gold, one after another.
-  var free = $('[data-strike]');
-  // a slightly different hand-drawn stroke for each word, so it reads like a marker, not a rule
-  var SCRIBBLES = ['M2 60 C 22 44, 48 70, 70 50 S 92 44, 98 40', 'M2 52 C 26 64, 52 40, 74 56 S 94 50, 98 46',
-    'M2 58 C 30 46, 58 66, 98 44', 'M2 48 C 24 60, 60 42, 98 54', 'M2 62 C 20 50, 44 66, 66 48 S 90 52, 98 42'];
-  var rows = $$('li', free), paths = rows.map(function (li) {
-    var ns = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'scribble'); svg.setAttribute('aria-hidden', 'true');
-    var p = document.createElementNS(ns, 'path');
-    svg.appendChild(p); $('s', li).appendChild(svg); return p;
-  });
-  // draw in real pixels so the stroke keeps an even width and the dash length is exact;
-  // redone once the web font has loaded and on resize, since word widths change
-  function shapeScribbles() {
-    paths.forEach(function (p, i) {
-      var svg = p.ownerSVGElement, r = svg.getBoundingClientRect(), w = r.width || 100, h = r.height || 20, k = 0;
-      svg.setAttribute('viewBox', '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1));
-      p.setAttribute('d', SCRIBBLES[i % SCRIBBLES.length].replace(/-?\d+(\.\d+)?/g, function (n) { return (k++ % 2 ? n * h / 100 : n * w / 100).toFixed(1); }));
-      if (motion) { var L = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; }
-    });
-  }
-  shapeScribbles();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(shapeScribbles);
-  addEventListener('resize', shapeScribbles);
+  // 2. The free-from list: each line rises into place once, one after another. Nothing else moves.
+  var free = $('[data-strike]'), lines = $$('li > span', free);
   if (motion) {
-    free.classList.add('anim');
+    lines.forEach(function (l) { l.style.transform = 'translateY(105%)'; });
     Mo.inView(free, function () {
-      rows.forEach(function (li, i) {
-        setTimeout(function () { li.classList.add('drawn'); }, 150 + i * 260);
-        setTimeout(function () { li.classList.add('struck'); }, 430 + i * 260);
-      });
-    }, { amount: .4 });
-  } else {
-    rows.forEach(function (li) { li.classList.add('struck'); });
+      Mo.animate(lines, { transform: ['translateY(105%)', 'none'] }, { duration: .8, delay: Mo.stagger(.08), easing: [.16, 1, .3, 1] });
+    }, { amount: .35 });
   }
 
   /* ---------- the map: dark, tilted, in brand colours; loads only when you get near it ---------- */
