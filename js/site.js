@@ -1,0 +1,205 @@
+(function () {
+  'use strict';
+  var M = window.MENU;
+  var FORM_TO = 'https://formsubmit.co/ajax/shopjustasyp@gmail.com';
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var Mo = window.Motion || null;
+  var motion = !!(Mo && !still);
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var money = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var group = {}; M.groups.forEach(function (g) { group[g.id] = g; });
+  var byId = {}; M.items.forEach(function (it) { it.price = group[it.group].price; byId[it.id] = it; });
+  var pic = function (id, w) { return 'img/p/' + id + '-' + (w || 480) + '.webp'; };
+
+  /* ---------- order (kept in this browser) ---------- */
+  var bag = {};
+  try { bag = JSON.parse(localStorage.getItem('jsyp-bag') || '{}') || {}; } catch (e) { bag = {}; }
+  Object.keys(bag).forEach(function (k) { if (!byId[k]) delete bag[k]; });
+  function save() { try { localStorage.setItem('jsyp-bag', JSON.stringify(bag)); } catch (e) {} }
+  function count() { return Object.keys(bag).reduce(function (n, k) { return n + bag[k]; }, 0); }
+  function sum() { return Object.keys(bag).reduce(function (n, k) { return n + bag[k] * byId[k].price; }, 0); }
+
+  /* ---------- menu ---------- */
+  var tabs = $('.tabs'), grid = $('#grid'), current = 'all';
+  tabs.innerHTML = [{ id: 'all', name: 'Everything' }].concat(M.groups).map(function (g) {
+    return '<button class="tab" role="tab" type="button" data-g="' + g.id + '" aria-selected="' + (g.id === 'all') + '">' +
+      esc(g.name) + (g.price ? '<small>' + money(g.price) + '</small>' : '') + '</button>';
+  }).join('');
+
+  function drawGrid() {
+    var list = M.items.filter(function (it) { return current === 'all' || it.group === current; });
+    grid.innerHTML = list.map(function (it) {
+      return '<article class="item" data-id="' + it.id + '">' +
+        '<button class="item-open" type="button" aria-label="' + esc(it.name) + ', ' + money(it.price) + '. See details">' +
+        '<div class="item-pic"><img src="' + pic(it.id) + '" alt="" loading="lazy" width="480" height="480"></div>' +
+        '<h3>' + esc(it.name) + '</h3><span class="price">' + money(it.price) + '</span></button>' +
+        '<button class="item-add" type="button" aria-label="Add one ' + esc(it.name) + ' to your order">+</button></article>';
+    }).join('');
+    if (motion) Mo.animate($$('.item', grid), { opacity: [0, 1], transform: ['translateY(18px)', 'none'] }, { duration: .45, delay: Mo.stagger(.035), easing: [.2, .8, .2, 1] });
+  }
+  tabs.addEventListener('click', function (e) {
+    var t = e.target.closest('.tab'); if (!t) return;
+    current = t.dataset.g;
+    $$('.tab', tabs).forEach(function (b) { b.setAttribute('aria-selected', b === t); });
+    drawGrid();
+  });
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.item'); if (!card) return;
+    var id = card.dataset.id;
+    if (e.target.closest('.item-add')) { add(id, 1, e.target.closest('.item-add')); return; }
+    if (e.target.closest('.item-open')) openSheet(id);
+  });
+  drawGrid();
+
+  /* ---------- product sheet ---------- */
+  var sheet = $('#sheet'), sq = 1, sid = null;
+  function openSheet(id) {
+    var it = byId[id]; sid = id; sq = 1;
+    var img = $('.sheet-img', sheet); img.src = pic(id, 960); img.alt = it.name;
+    $('#sheet-name').textContent = it.name;
+    $('.sheet-note', sheet).textContent = it.note;
+    $('.sheet output', sheet).textContent = sq;
+    $('.sheet .add').textContent = 'Add for ' + money(it.price);
+    sheet.showModal();
+    if (motion) {
+      var wide = innerWidth >= 720;
+      Mo.animate(sheet, { transform: [wide ? 'translateY(24px) scale(.96)' : 'translateY(100%)', 'none'], opacity: [wide ? 0 : 1, 1] }, { type: 'spring', stiffness: 380, damping: 34 });
+      Mo.animate(img, { transform: ['scale(1.12)', 'scale(1)'] }, { duration: .7, easing: [.2, .8, .2, 1] });
+    }
+  }
+  sheet.addEventListener('click', function (e) {
+    if (e.target === sheet) { closeDialog(sheet); return; }
+    var q = e.target.closest('[data-q]');
+    if (q) { sq = Math.max(1, Math.min(24, sq + +q.dataset.q)); $('.sheet output', sheet).textContent = sq; $('.sheet .add').textContent = 'Add ' + sq + ' for ' + money(sq * byId[sid].price); }
+    if (e.target.closest('.add')) { add(sid, sq, e.target.closest('.add')); closeDialog(sheet); }
+  });
+
+  function closeDialog(d) {
+    if (!d.open) return;
+    if (!motion) { d.close(); return; }
+    var side = d === drawer;
+    Mo.animate(d, { transform: side ? 'translateX(100%)' : (innerWidth >= 720 ? 'scale(.96)' : 'translateY(100%)'), opacity: side || innerWidth < 720 ? 1 : 0 }, { duration: .25, easing: [.4, 0, 1, 1] })
+      .then(function () { d.close(); d.style.transform = ''; d.style.opacity = ''; });
+  }
+  $$('dialog').forEach(function (d) {
+    d.addEventListener('cancel', function (e) { e.preventDefault(); closeDialog(d); });
+    $$('form[method="dialog"] button', d).forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); closeDialog(d); }); });
+  });
+
+  /* ---------- add to order, with the dot flying to the bag ---------- */
+  var bagBtn = $('.bag-btn'), bagN = $('.bag-n');
+  function add(id, n, from) {
+    bag[id] = (bag[id] || 0) + n; save(); paintCount(true);
+    if (!motion || !from) return;
+    var a = from.getBoundingClientRect(), b = bagBtn.getBoundingClientRect();
+    var dot = document.createElement('i'); dot.className = 'fly'; document.body.appendChild(dot);
+    var x0 = a.left + a.width / 2 - 9, y0 = a.top + a.height / 2 - 9, x1 = b.right - 26, y1 = b.top + b.height / 2 - 9;
+    var mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 120;
+    Mo.animate(dot, {
+      transform: ['translate(' + x0 + 'px,' + y0 + 'px) scale(.4)', 'translate(' + mx + 'px,' + my + 'px) scale(1.2)', 'translate(' + x1 + 'px,' + y1 + 'px) scale(.6)']
+    }, { duration: .7, easing: [.3, 0, .2, 1] }).then(function () { dot.remove(); });
+  }
+  function paintCount(bump) {
+    bagN.textContent = count();
+    bagBtn.setAttribute('aria-label', 'Open your order, ' + count() + ' items');
+    if (bump && motion) Mo.animate(bagN, { transform: ['scale(1)', 'scale(1.5)', 'scale(1)'], backgroundColor: ['#15100b', '#cb9c37', '#15100b'] }, { duration: .5, delay: .6 });
+  }
+  paintCount(false);
+
+  /* ---------- order drawer ---------- */
+  var drawer = $('#bag'), lines = $('.lines', drawer), checkout = $('[data-checkout]');
+  function drawBag() {
+    var ids = Object.keys(bag);
+    if (!ids.length) {
+      lines.innerHTML = '<div class="empty"><p>Your order is empty. Pick a few things from the bakery case.</p><a class="btn gold" href="#menu" data-close>See the menu</a></div>';
+      checkout.hidden = true; return;
+    }
+    checkout.hidden = false;
+    lines.innerHTML = ids.map(function (id) {
+      var it = byId[id];
+      return '<div class="line" data-id="' + id + '"><img src="' + pic(id) + '" alt=""><div><b>' + esc(it.name) + '</b><span>' + money(it.price * bag[id]) + '</span></div>' +
+        '<div class="qty"><button type="button" data-d="-1" aria-label="One fewer ' + esc(it.name) + '">−</button><output>' + bag[id] + '</output><button type="button" data-d="1" aria-label="One more ' + esc(it.name) + '">+</button></div></div>';
+    }).join('');
+    $('.sum', drawer).textContent = money(sum());
+  }
+  function openBag() {
+    drawBag(); drawer.showModal();
+    if (motion) Mo.animate(drawer, { transform: ['translateX(100%)', 'none'] }, { type: 'spring', stiffness: 360, damping: 36 });
+  }
+  $$('[data-open-bag]').forEach(function (b) { b.addEventListener('click', openBag); });
+  drawer.addEventListener('click', function (e) {
+    if (e.target === drawer) { closeDialog(drawer); return; }
+    if (e.target.closest('[data-close]')) { drawer.close(); return; }
+    var d = e.target.closest('[data-d]'); if (!d) return;
+    var id = d.closest('.line').dataset.id;
+    bag[id] += +d.dataset.d; if (bag[id] <= 0) delete bag[id];
+    save(); paintCount(false); drawBag();
+  });
+  var day = checkout.elements.pickup, t = new Date(); t.setDate(t.getDate() + 1);
+  day.min = t.toISOString().slice(0, 10);
+
+  /* ---------- sending forms ---------- */
+  function send(form, subject, extra, done) {
+    var msg = $('.form-msg', form), btn = $('button[type="submit"]', form), label = btn.textContent;
+    var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
+    Object.assign(data, extra || {}, { _subject: subject, _template: 'table', _captcha: 'false' });
+    btn.disabled = true; btn.textContent = 'Sending…'; msg.className = 'form-msg wide'; msg.textContent = '';
+    fetch(FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'failed'); }); })
+      .then(function () { form.reset(); done(msg); })
+      .catch(function () {
+        msg.className = 'form-msg wide err';
+        msg.innerHTML = 'That didn’t send. Check your connection and try again, or email <a href="mailto:shopjustasyp@gmail.com">shopjustasyp@gmail.com</a>.';
+      })
+      .then(function () { btn.disabled = false; btn.textContent = label; });
+  }
+  $$('[data-form]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var kind = f.dataset.form, topic = f.elements.topic ? f.elements.topic.value : '';
+      send(f, 'Justasyp website: ' + (topic || kind), null, function (msg) { msg.textContent = 'Sent. We’ll reply by email soon.'; });
+    });
+  });
+  checkout.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var order = Object.keys(bag).map(function (id) { return bag[id] + ' × ' + byId[id].name + ' (' + money(bag[id] * byId[id].price) + ')'; }).join('\n');
+    send(checkout, 'New pickup order: ' + money(sum()), { order: order, total: money(sum()) }, function () {
+      bag = {}; save(); paintCount(false);
+      lines.innerHTML = '<div class="empty"><p><b>Order request sent.</b> We’ll email you to confirm your order and pickup time.</p><a class="btn gold" href="#menu" data-close>Back to the menu</a></div>';
+      checkout.hidden = true;
+    });
+  });
+
+  /* ---------- top bar ---------- */
+  var bar = $('.bar');
+  function onScroll() { bar.classList.toggle('solid', scrollY > 40); }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  $$('[data-year]').forEach(function (s) { s.textContent = new Date().getFullYear(); });
+
+  /* ---------- the two orchestrated moments ---------- */
+  // 1. Page load: the headline rises out of its lines, the video settles.
+  var h1 = $('.hero h1');
+  h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map(function (l) { return '<span class="ln"><span>' + l + '</span></span>'; }).join('');
+  if (motion) {
+    Mo.animate('.hero-v', { transform: ['scale(1.12)', 'scale(1)'] }, { duration: 2.2, easing: [.2, .8, .2, 1] });
+    Mo.animate('.hero h1 .ln > span', { transform: ['translateY(105%)', 'none'] }, { duration: .9, delay: Mo.stagger(.12, { start: .15 }), easing: [.2, .9, .1, 1] });
+    Mo.animate('.where, .lede, .cta', { opacity: [0, 1], transform: ['translateY(14px)', 'none'] }, { duration: .7, delay: Mo.stagger(.1, { start: .55 }), easing: [.2, .8, .2, 1] });
+    // the video drifts slower than the page as you scroll away
+    Mo.scroll(Mo.animate('.hero-v', { transform: ['translateY(0)', 'translateY(18%)'] }, { easing: 'linear' }), { target: $('.hero'), offset: ['start start', 'end start'] });
+  }
+
+  // 2. The free-from list: each word gets struck through in gold, one after another.
+  var free = $('[data-strike]');
+  var strikes = $$('s', free).map(function (w) { var i = document.createElement('i'); i.className = 'strike'; i.setAttribute('aria-hidden', 'true'); w.appendChild(i); return i; });
+  if (motion) {
+    strikes.forEach(function (i) { i.style.transform = 'rotate(-2deg) scaleX(0)'; });
+    Mo.inView(free, function () {
+      free.classList.add('ready');
+      Mo.animate(strikes, { transform: ['rotate(-2deg) scaleX(0)', 'rotate(-2deg) scaleX(1)'] }, { duration: .5, delay: Mo.stagger(.22, { start: .15 }), easing: [.6, 0, .2, 1] });
+    }, { amount: .5 });
+  } else {
+    free.classList.add('ready');
+  }
+})();
