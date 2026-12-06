@@ -103,13 +103,21 @@ html.nav-lock, html.nav-lock body { overflow: hidden; }
 
 /* the free-from list: the one big typographic moment */
 .free { max-width: var(--max); margin: 0 auto; padding: clamp(72px, 12vw, 150px) var(--pad); }
-.free-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .02em .3em; font-weight: 800; font-stretch: 75%; font-size: clamp(3.4rem, 14vw, 9.5rem); line-height: .95; letter-spacing: -.02em; }
-.free-list s { position: relative; text-decoration: none; color: var(--crema); transition: color 1.2s .5s; }
-.free-list .strike {
-  position: absolute; left: -.04em; right: -.04em; top: 52%; height: .11em; border-radius: 99px;
-  background: var(--gold); transform-origin: left center; transform: rotate(-2deg);
+.free-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(243,233,215,.12); }
+.free-list li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: .14em 0 .1em; border-bottom: 1px solid rgba(243,233,215,.12);
+  font-weight: 800; font-stretch: 87.5%; font-size: clamp(2.9rem, 12.5vw, 7.5rem); line-height: 1; letter-spacing: -.02em;
 }
-.free-list.ready s { color: rgba(243, 233, 215, .42); }
+.free-list s { position: relative; text-decoration: none; color: var(--crema); transition: color .6s ease; }
+.free-list li.struck s { color: rgba(243, 233, 215, .34); }
+/* a marker stroke, drawn on by hand */
+.free-list .scribble { position: absolute; left: -4%; top: 30%; width: 108%; height: 46%; overflow: visible; pointer-events: none; }
+.free-list .scribble path { fill: none; stroke: var(--gold); stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; transition: stroke-dashoffset .55s cubic-bezier(.65,0,.35,1); }
+.free-list li.drawn .scribble path { stroke-dashoffset: 0 !important; }
+.free-list em { font-style: normal; font-weight: 700; font-stretch: 100%; font-size: .3em; letter-spacing: 0; color: var(--gold-hi); }
+.free-list.anim em { opacity: 0; transform: translateX(-10px); }
+.free-list.anim li.struck em { opacity: 1; transform: none; transition: opacity .45s ease .15s, transform .45s cubic-bezier(.16,1,.3,1) .15s; }
 .free-note { max-width: 46ch; margin-top: 36px; font-size: clamp(1.1rem, 2.4vw, 1.4rem); color: var(--steam); }
 
 /* the bakery case, on crema */
@@ -257,6 +265,10 @@ html.intro-done body { overflow: visible; }
 .foot { border-top: 1px solid rgba(243,233,215,.1); padding: 48px var(--pad) calc(40px + env(safe-area-inset-bottom)); max-width: var(--max); margin: 0 auto; display: grid; gap: 10px; color: var(--steam); }
 .mark.big { font-size: clamp(3.4rem, 16vw, 8rem); color: var(--crema); letter-spacing: -.04em; }
 .fine { font-size: .85rem; color: var(--steam); }
+@media (max-width: 719px) {
+  .foot { justify-items: center; text-align: center; }
+  .foot p { max-width: 30ch; }
+}
 .love { display: inline-flex; align-items: center; gap: 6px; color: var(--crema); font-weight: 600; margin-top: 6px; }
 .heart { display: block; transform-origin: center; animation: beat 1.6s ease-in-out infinite; }
 @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.22); } 30% { transform: scale(.96); } 45% { transform: scale(1.12); } }
